@@ -341,7 +341,14 @@
           //
           // #0e0e12 must stay identical to the fallback colour in that CSS rule.
           var container = document.querySelector("#unity-container");
-          if (container) container.style.background = "#0e0e12";
+          // DIRECT START: not before the game has drawn its first frame (its boot cover, this same art), or a flat
+          // frame shows in between. The game calls window.gbLoaderDone; the timer is the safety net.
+          window.gbLoaderDone = function () {
+            if (window.gbLoaderDone.done) return;
+            window.gbLoaderDone.done = true;
+            if (container) container.style.background = "#0e0e12";
+          };
+          setTimeout(window.gbLoaderDone, 8000);
 
           resizeCanvas();
 
